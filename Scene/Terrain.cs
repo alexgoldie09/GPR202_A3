@@ -83,15 +83,6 @@ namespace GPR202_A3.Scene
         public static float WaterLevel => WATERLEVEL;
 
         /// <summary>
-        /// Whether level of detail and culling are on (F10 turns them off, to measure the difference).
-        /// </summary>
-        public bool LodEnabled
-        {
-            get => _lod.Enabled;
-            set => _lod.Enabled = value;
-        }
-
-        /// <summary>
         /// Patches in the whole terrain.
         /// </summary>
         public int PatchCount => _lod.PatchCount;

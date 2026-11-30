@@ -26,7 +26,7 @@ namespace GPR202_A3
         private static readonly Vector3 SunColor = new(1f, 0.95f, 0.85f); // warm desert sunlight
         private const float AMBIENTSTRENGTH = 0.45f;
 
-        // Size of the crater a crash into the sand leaves (F5 makes one under the plane too)
+        // Size of the crater a crash into the sand leaves
         private const float CRATERRADIUS = 18f;
         private const float CRATERDEPTH = 8f;
 
@@ -63,7 +63,7 @@ namespace GPR202_A3
 
         // Lines of the debug block
         private const int FRAMELINE = 0;
-        private const int LOADLINE = 1;
+        private const int PARTICLESLINE = 1;
         private const int TERRAINLINE = 2;
         private const int VIEWLINE = 3;
         private const int CONTROLSLINE = 4;
@@ -76,10 +76,7 @@ namespace GPR202_A3
         private const float READOUTINTERVAL = 0.5f;
 
         // Every debug key (pressing one refreshes the debug readout straight away)
-        private static readonly Keys[] DebugKeys = [Keys.F1, Keys.F2, Keys.F3, Keys.F4, Keys.F5, Keys.F6, Keys.F7, Keys.F8, Keys.F9, Keys.F10, Keys.F12];
-
-        // How far ahead of the plane the F8 and F9 test effects go off, so they're in view
-        private const float TESTEFFECTDISTANCE = 25f;
+        private static readonly Keys[] DebugKeys = [Keys.F1, Keys.F2, Keys.F3, Keys.F4, Keys.F5];
         #endregion
 
         #region Private Fields
@@ -96,7 +93,6 @@ namespace GPR202_A3
         private bool _useBackfaceCulling = true;
         private bool _useLighting = true;
         private bool _useVSync = true;
-        private bool _useWater = true;
 
         // The window's size in pixels (larger than _width/_height on a Retina display)
         private Vector2i _framebufferSize;
@@ -112,7 +108,7 @@ namespace GPR202_A3
         private double _loadMs;
 
         // HUD: the game title (top centre), balloons left (bottom right), timed messages (below the middle),
-        // and the debug readouts (bottom left, F7 hides them)
+        // and the debug readouts (bottom left)
         private Font? _font;
         private Hud? _hud;
         private TextBlock? _titleText;
@@ -344,7 +340,7 @@ namespace GPR202_A3
                 // Terrain detail levels for this frame, from the real camera (every pass uses the same ones)
                 _terrain?.SelectLevels(_camera.Position);
 
-                bool drawWater = _useWater && _water != null && _water.IsVisible(view, _camera.GetProjectionMatrix());
+                bool drawWater = _water != null && _water.IsVisible(view, _camera.GetProjectionMatrix());
 
                 if (drawWater && _water != null)
                     RenderWaterPasses(_water, _camera);
@@ -553,34 +549,8 @@ namespace GPR202_A3
                 VSync = _useVSync ? VSyncMode.On : VSyncMode.Off;
             }
 
-            // F5: crater under the plane
-            if (kb.IsKeyPressed(Keys.F5) && _plane != null && _terrain != null)
-                _terrain.AddCrater(_plane.Position, CRATERRADIUS, CRATERDEPTH);
-
-            // F6: water on/off (to measure what the reflection and refraction passes cost)
-            if (kb.IsKeyPressed(Keys.F6))
-                _useWater = !_useWater;
-
-            // F7: debug readouts on/off (for a clean HUD in screenshots)
-            if (kb.IsKeyPressed(Keys.F7) && _debugText != null)
-                _debugText.Visible = !_debugText.Visible;
-
-            // F8 / F9: test the balloon pop and crash effects, ahead of the plane
-            if (_plane != null && _effects != null)
-            {
-                Vector3 ahead = _plane.Position + _plane.Forward * TESTEFFECTDISTANCE;
-                if (kb.IsKeyPressed(Keys.F8))
-                    _effects.BalloonPop(ahead);
-                if (kb.IsKeyPressed(Keys.F9))
-                    _effects.Crash(ahead);
-            }
-
-            // F10: terrain level of detail and culling on/off (off draws every patch at full detail, to measure the saving)
-            if (kb.IsKeyPressed(Keys.F10) && _terrain != null)
-                _terrain.LodEnabled = !_terrain.LodEnabled;
-
             // F12: next fog mode (off, linear, exponential, exponential squared, height layer)
-            if (kb.IsKeyPressed(Keys.F12) && _fog != null)
+            if (kb.IsKeyPressed(Keys.F5) && _fog != null)
             {
                 _fog.NextMode();
                 UploadFog();
@@ -705,24 +675,23 @@ namespace GPR202_A3
                 particles = _effects.AliveCount;
                 particleDrawCalls = _effects.DrawCalls;
             }
-            _debugText.SetLine(LOADLINE, $"Load: {_loadMs:0} ms  Particles: {particles} ({particleDrawCalls} draw calls)", ReadoutColor);
+            _debugText.SetLine(PARTICLESLINE,$"Particles: {particles} ({particleDrawCalls} draw calls)", ReadoutColor);
             int patchesDrawn = 0;
             int patchCount = 0;
             float trianglesK = 0f;
-            bool lodOn = false;
             if (_terrain != null)
             {
                 patchesDrawn = _terrain.PatchesDrawn;
                 patchCount = _terrain.PatchCount;
                 trianglesK = _terrain.TrianglesDrawn / THOUSAND;
-                lodOn = _terrain.LodEnabled;
             }
-            _debugText.SetLine(TERRAINLINE, $"Terrain: {patchesDrawn}/{patchCount} patches, {trianglesK:0}k triangles  F10 LOD: {OnOff(lodOn)}",
+            _debugText.SetLine(TERRAINLINE, $"Terrain: {patchesDrawn}/{patchCount} patches, {trianglesK:0}k triangles",
                 ReadoutColor);
             _debugText.SetLine(VIEWLINE, $"F1 View: {_debugView}  F2 Lighting: {OnOff(_useLighting)}  " +
-                                         $"F3 Culling: {OnOff(_useBackfaceCulling)}  F4 VSync: {OnOff(_useVSync)}",
+                                         $"F3 Culling: {OnOff(_useBackfaceCulling)}  F4 VSync: {OnOff(_useVSync)}  " +
+                                         $"F5 Fog: {FogModeName()}",
                 ControlsColor);
-            _debugText.SetLine(CONTROLSLINE, $"F5 Crater  F6 Water: {OnOff(_useWater)}  F7 Hide debug  F8 Pop  F9 Crash  F12 Fog: {FogModeName()}  Esc/Q: Quit",
+            _debugText.SetLine(CONTROLSLINE, $"Mouse: Steer  Esc/Q: Quit",
                 ControlsColor);
         }
 

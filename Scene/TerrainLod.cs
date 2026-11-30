@@ -39,11 +39,6 @@ namespace GPR202_A3.Scene
 
         #region Public Fields
         /// <summary>
-        /// When false, every patch is drawn at full detail and nothing is culled (F10, for measuring the difference).
-        /// </summary>
-        public bool Enabled { get; set; } = true;
-
-        /// <summary>
         /// Patches in the whole terrain.
         /// </summary>
         public int PatchCount => _patchesPerSide * _patchesPerSide;
@@ -184,7 +179,7 @@ namespace GPR202_A3.Scene
         {
             // --- Pass 1: each patch's level from its distance ---
             for (int patch = 0; patch < PatchCount; patch++)
-                _levels[patch] = Enabled ? DistanceToLevel(HorizontalDistance(cameraPosition, patch)) : 0;
+                _levels[patch] = DistanceToLevel(HorizontalDistance(cameraPosition, patch));
 
             // --- Pass 2: which neighbours are coarser ---
             for (int pz = 0; pz < _patchesPerSide; pz++)
@@ -228,8 +223,8 @@ namespace GPR202_A3.Scene
                     if (areaOnly && (max.X < _areaMin.X || min.X > _areaMax.X || max.Z < _areaMin.Y || min.Z > _areaMax.Y))
                         continue;
 
-                    // Skip patches outside the view (unless LOD is switched off, to measure without it)
-                    if (Enabled && !_frustum.IntersectsBox(min, max))
+                    // Skip patches outside the view
+                    if (!_frustum.IntersectsBox(min, max))
                         continue;
 
                     int level = _levels[patch];
