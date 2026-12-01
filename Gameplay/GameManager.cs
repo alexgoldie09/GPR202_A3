@@ -21,7 +21,7 @@ namespace GPR202_A3.Gameplay
         private const float STARTHEADING = 0f;
 
         // Seconds outside the play area before the plane blows up
-        private const float OUTOFBOUNDSTIME = 5f;
+        private const float OUTOFBOUNDSTIME = 10f;
 
         // Seconds after crashing or winning before a new game starts
         private const float RESETDELAY = 5f;

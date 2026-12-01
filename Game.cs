@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using GPR202_A3.Audio;
 using GPR202_A3.Collision;
 using GPR202_A3.Debugging;
 using GPR202_A3.Gameplay;
@@ -75,6 +76,14 @@ namespace GPR202_A3
         // and the particle count would otherwise change, and rebuild the HUD, every frame)
         private const float READOUTINTERVAL = 0.5f;
 
+        // Engine sound: pitch (playback speed) at full climb and full dive, easing back to 1 when level.
+        // It's a bit louder on the climb, like it's working harder.
+        private const float ENGINECLIMBPITCH = 1.25f;
+        private const float ENGINEDIVEPITCH = 0.9f;
+        private const float ENGINECLIMBVOLUME = 1.15f;
+        private const float NORMALPITCH = 1f;
+        private const float NORMALVOLUME = 1f;
+
         // Every debug key (pressing one refreshes the debug readout straight away)
         private static readonly Keys[] DebugKeys = [Keys.F1, Keys.F2, Keys.F3, Keys.F4, Keys.F5];
         #endregion
@@ -135,6 +144,7 @@ namespace GPR202_A3
         private Balloon? _balloonModel;
         private Props? _props;
         private Effects? _effects;
+        private AudioManager? _audio;
 
         // Fog settings, shared by every world shader (F12 changes the mode)
         private Fog? _fog;
@@ -213,6 +223,8 @@ namespace GPR202_A3
             _balloonModel = new Balloon();
             _props = new Props(); // after the terrain, since placement reads its heights
             _effects = new Effects();
+            _audio = new AudioManager();
+            _audio.PlayLooping(Sound.Music);
             _fog = new Fog(SunDirection, SunColor, Terrain.WaterLevel, Skybox.CUBEMAPUNIT);
             UploadFog();
 
@@ -246,6 +258,7 @@ namespace GPR202_A3
             _balloonModel?.Delete();
             _props?.Delete();
             _effects?.Delete();
+            _audio?.Delete();
             _terrain?.Delete();
             _water?.Delete();
             _skybox?.Delete();
@@ -286,6 +299,18 @@ namespace GPR202_A3
         }
 
         /// <summary>
+        /// Pauses the sound when the window loses focus (the game pauses then too), and resumes it when it comes back.
+        /// </summary>
+        protected override void OnFocusedChanged(FocusedChangedEventArgs e)
+        {
+            base.OnFocusedChanged(e);
+            if (e.IsFocused)
+                _audio?.ResumeAll();
+            else
+                _audio?.PauseAll();
+        }
+
+        /// <summary>
         /// Game logic: input, the plane, the balloons and the camera.
         /// </summary>
         protected override void OnUpdateFrame(FrameEventArgs args)
@@ -303,6 +328,13 @@ namespace GPR202_A3
                 return;
             }
 
+            // M: mute on/off
+            if (kb.IsKeyPressed(Keys.M) && _audio != null)
+            {
+                _audio.Muted = !_audio.Muted;
+                _readoutTimer = 0f;
+            }
+
             // A debug key refreshes the readout straight away, so the toggles respond instantly
             if (HandleDebugKeys(kb))
                 _readoutTimer = 0f;
@@ -317,6 +349,7 @@ namespace GPR202_A3
                 _plane.Update(MouseState, _width, _height, deltaTime);
             _gameManager.Update(_plane, deltaTime);
             UpdateAlertText();
+            UpdateAudio();
 
             Plane? trailPlane = _gameManager.PlaneDestroyed ? null : _plane; // no smoke trail once it's gone
             _water?.Update(deltaTime);
@@ -481,6 +514,11 @@ namespace GPR202_A3
                 _messageText.Visible = false;
             _effects?.Clear(_plane);
             _camera?.SnapTo(_plane.Position, _plane.Forward);
+
+            // Music back on (if a sting paused it), and the engine running
+            _audio?.Resume(Sound.Music);
+            _audio?.Stop(Sound.WarningBeep);
+            _audio?.PlayLooping(Sound.Engine);
         }
 
         /// <summary>
@@ -495,6 +533,17 @@ namespace GPR202_A3
                 _terrain?.AddCrater(point, CRATERRADIUS, CRATERDEPTH);
 
             _effects?.Crash(point);
+
+            _audio?.Stop(Sound.Engine);
+            _audio?.Stop(Sound.WarningBeep);
+            _audio?.PlayOneShot(Sound.Explosion);
+
+            // Only if the crash ended the game (not on a victory lap after winning)
+            if (_gameManager.State == GameState.Crashed)
+            {
+                _audio?.Pause(Sound.Music);
+                _audio?.PlayOneShot(Sound.LoseSting);
+            }
         }
 
         /// <summary>
@@ -505,6 +554,9 @@ namespace GPR202_A3
             // The alert says it instead
             if (_messageText != null)
                 _messageText.Visible = false;
+
+            _audio?.Pause(Sound.Music);
+            _audio?.PlayOneShot(Sound.WinSting);
         }
 
         /// <summary>
@@ -515,6 +567,42 @@ namespace GPR202_A3
             UpdateBalloonText();
             _messageText?.ShowFor($"Balloon collected! {_gameManager.BalloonsLeft} remaining", MessageColor, MESSAGEDURATION);
             _effects?.BalloonPop(balloon.Position + _balloonConfettiOffset); // a bit above the balloon's centre
+            _audio?.PlayOneShot(Sound.BalloonPop);
+        }
+
+        /// <summary>
+        /// The sounds that follow the game every update: the warning beep while outside the play area,
+        /// and the engine's pitch following the climb.
+        /// </summary>
+        private void UpdateAudio()
+        {
+            if (_audio == null || _plane == null)
+                return;
+
+            if (_gameManager.OutOfBounds)
+                _audio.PlayLooping(Sound.WarningBeep);
+            else
+                _audio.Stop(Sound.WarningBeep);
+
+            if (_gameManager.PlaneDestroyed)
+                return;
+
+            // ClimbAmount is already eased (it's the nose tilt), so the pitch slides up and back down by itself
+            float climb = _plane.ClimbAmount;
+            float pitch;
+            float volume = NORMALVOLUME;
+            if (climb > 0f)
+            {
+                pitch = MathHelper.Lerp(NORMALPITCH, ENGINECLIMBPITCH, climb);
+                volume = MathHelper.Lerp(NORMALVOLUME, ENGINECLIMBVOLUME, climb);
+            }
+            else
+            {
+                pitch = MathHelper.Lerp(NORMALPITCH, ENGINEDIVEPITCH, -climb);
+            }
+
+            _audio.SetPitch(Sound.Engine, pitch);
+            _audio.SetVolume(Sound.Engine, volume);
         }
 
         /// <summary>
@@ -691,7 +779,8 @@ namespace GPR202_A3
                                          $"F3 Culling: {OnOff(_useBackfaceCulling)}  F4 VSync: {OnOff(_useVSync)}  " +
                                          $"F5 Fog: {FogModeName()}",
                 ControlsColor);
-            _debugText.SetLine(CONTROLSLINE, $"Mouse: Steer  Esc/Q: Quit",
+            bool muted = _audio != null && _audio.Muted;
+            _debugText.SetLine(CONTROLSLINE, $"Mouse: Steer  M Mute: {OnOff(muted)}  Esc/Q: Quit",
                 ControlsColor);
         }
 

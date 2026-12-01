@@ -26,4 +26,12 @@
     <None Update="Resource\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!--
+    OpenAL Soft for Windows (macOS has OpenAL built in). OpenTK looks for "openal32.dll" next to the .exe,
+    so Link copies it there rather than into a Libraries folder. If the file isn't there, the game still runs, just silently.
+  -->
+  <ItemGroup>
+    <None Update="Libraries\OpenAL32.dll" CopyToOutputDirectory="PreserveNewest" Link="OpenAL32.dll" />
+  </ItemGroup>
+
 </Project>

@@ -56,6 +56,12 @@ namespace GPR202_A3.Scene
         public float Heading { get; private set; }
 
         /// <summary>
+        /// How hard the plane is climbing: 1 at full climb, -1 at full dive, 0 level.
+        /// It's the nose tilt, so it eases in and out the same way.
+        /// </summary>
+        public float ClimbAmount => _pitch / MAXPITCH;
+
+        /// <summary>
         /// The direction the plane is flying (level). The model's nose points along +Z.
         /// </summary>
         public Vector3 Forward
