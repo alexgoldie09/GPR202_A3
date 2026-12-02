@@ -1,4 +1,5 @@
 using GPR202_A3.Gameplay;
+using GPR202_A3.Utilities;
 using OpenTK.Mathematics;
 
 namespace GPR202_A3.Scene
@@ -76,15 +77,15 @@ namespace GPR202_A3.Scene
         {
             // A random position, SPAWNMARGIN in from the edges of the play area
             float range = PlayArea.HalfSize - SPAWNMARGIN;
-            float x = RandomBetween(-range, range);
-            float z = RandomBetween(-range, range);
+            float x = MathUtils.RandomBetween(Random, -range, range);
+            float z = MathUtils.RandomBetween(Random, -range, range);
             float height = Random.Next(MINSPAWNHEIGHT, MAXSPAWNHEIGHT);
 
             float ground = MathF.Max(Terrain.GetHeightAt(x, z), Terrain.WaterLevel);
             Position = new Vector3(x, ground + height, z);
 
             // A random angle in radians (the original passed degrees where radians were expected)
-            Rotation = new Vector3(0f, RandomBetween(0f, MathHelper.TwoPi), 0f);
+            Rotation = new Vector3(0f, MathUtils.RandomBetween(Random, 0f, MathHelper.TwoPi), 0f);
 
             Scale = DEFAULTSCALE;
             Collected = false;
@@ -124,13 +125,6 @@ namespace GPR202_A3.Scene
             if (_animate >= 1f)
                 Finished = true;
         }
-        #endregion
-
-        #region Helper Methods
-        /// <summary>
-        /// A random number between min and max.
-        /// </summary>
-        private static float RandomBetween(float min, float max) => min + (float)Random.NextDouble() * (max - min);
         #endregion
     }
 }

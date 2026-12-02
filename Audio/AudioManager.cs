@@ -1,5 +1,6 @@
 using GPR202_A3.Debugging;
 using GPR202_A3.Loading;
+using GPR202_A3.Utilities;
 using OpenTK.Audio.OpenAL;
 
 namespace GPR202_A3.Audio
@@ -148,7 +149,7 @@ namespace GPR202_A3.Audio
             AL.SourceStop(source);
 
             SoundSettings settings = SoundTable[sound];
-            float variation = settings.PitchVariation * (2f * (float)_random.NextDouble() - 1f);
+            float variation = MathUtils.RandomBetween(_random, -settings.PitchVariation, settings.PitchVariation);
 
             AL.Source(source, ALSourcei.Buffer, variants[_random.Next(variants.Count)]);
             SetGain(source, settings.Volume * volume);

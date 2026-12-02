@@ -39,9 +39,9 @@ namespace GPR202_A3
         
         #region Static Fields
         // Sunlight for every lit shader. The direction is the way the light travels,
-        // from the sun in the skybox's left (-X) face, about 24 degrees above the horizon.
-        private static readonly Vector3 SunDirection = new(1f, -0.45f, -0.37f);
-        private static readonly Vector3 SunColor = new(1f, 0.95f, 0.85f); // warm desert sunlight
+        // from the sunset in the skybox's front (+Z) face, about 15 degrees above the horizon.
+        private static readonly Vector3 SunDirection = Vector3.Normalize(new Vector3(0f, -0.26f, -1f));
+        private static readonly Vector3 SunColor = new(1f, 0.8f, 0.6f); // orange sunset light
 
         // Clip plane for the main pass. Clipping is off then, so it isn't used; this just gives the uniform a value.
         private static readonly Vector4 NoClipPlane = Vector4.Zero;

@@ -1,5 +1,6 @@
 using GPR202_A3.Graphics;
 using GPR202_A3.Scene;
+using GPR202_A3.Utilities;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 
@@ -294,15 +295,15 @@ namespace GPR202_A3.Particles
             _particles[AliveCount++] = new Particle
             {
                 Position = position + RandomInsideSphere() * s.SpawnRadius,
-                Velocity = RandomDirection(Direction, s.Spread) * RandomBetween(s.MinSpeed, s.MaxSpeed),
-                Size = RandomBetween(s.MinSize, s.MaxSize),
+                Velocity = RandomDirection(Direction, s.Spread) * MathUtils.RandomBetween(_random, s.MinSpeed, s.MaxSpeed),
+                Size = MathUtils.RandomBetween(_random, s.MinSize, s.MaxSize),
                 Growth = s.Growth,
-                Angle = RandomBetween(0f, MathHelper.TwoPi),
-                Spin = MathHelper.DegreesToRadians(RandomBetween(-s.MaxSpin, s.MaxSpin)),
+                Angle = MathUtils.RandomBetween(_random, 0f, MathHelper.TwoPi),
+                Spin = MathHelper.DegreesToRadians(MathUtils.RandomBetween(_random, -s.MaxSpin, s.MaxSpin)),
                 SpinAxis = RandomDirection(Vector3.UnitY, ANYDIRECTION),
                 StartColor = start,
                 EndColor = new Color4(start.R * s.EndTint.R, start.G * s.EndTint.G, start.B * s.EndTint.B, start.A * s.EndTint.A),
-                Lifespan = RandomBetween(s.MinLife, s.MaxLife),
+                Lifespan = MathUtils.RandomBetween(_random, s.MinLife, s.MaxLife),
                 Sprite = s.Sprites[_random.Next(s.Sprites.Length)]
             };
         }
@@ -356,9 +357,9 @@ namespace GPR202_A3.Particles
         {
             // Picking the cosine of the angle evenly spreads the directions evenly over the cone's cap
             float minCos = MathF.Cos(MathHelper.DegreesToRadians(spreadDegrees));
-            float cosAngle = RandomBetween(minCos, 1f);
+            float cosAngle = MathUtils.RandomBetween(_random, minCos, 1f);
             float sinAngle = MathF.Sqrt(1f - cosAngle * cosAngle);
-            float around = RandomBetween(0f, MathHelper.TwoPi);
+            float around = MathUtils.RandomBetween(_random, 0f, MathHelper.TwoPi);
 
             // Two directions at right angles to the main one, to build the cone around it
             Vector3 forward = direction.Normalized();
@@ -378,11 +379,6 @@ namespace GPR202_A3.Particles
             float distance = MathF.Cbrt((float)_random.NextDouble());
             return RandomDirection(Vector3.UnitY, ANYDIRECTION) * distance;
         }
-
-        /// <summary>
-        /// A random number between min and max.
-        /// </summary>
-        private float RandomBetween(float min, float max) => min + (float)_random.NextDouble() * (max - min);
 
         /// <summary>
         /// Links one per-instance attribute of the interleaved instance buffer.

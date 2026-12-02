@@ -1,4 +1,5 @@
-﻿using OpenTK.Mathematics;
+using GPR202_A3.Utilities;
+using OpenTK.Mathematics;
 
 namespace GPR202_A3
 {
@@ -81,7 +82,7 @@ namespace GPR202_A3
             Vector3 desiredTarget = targetPosition + targetForward * LOOKAHEAD;
 
             // Close the same fraction of the gap each second, whatever the frame rate
-            float blend = 1f - MathF.Exp(-FOLLOWRESPONSE * deltaTime);
+            float blend = MathUtils.SmoothingBlend(FOLLOWRESPONSE, deltaTime);
             Position = Vector3.Lerp(Position, desiredPosition, blend);
             Target = Vector3.Lerp(Target, desiredTarget, blend);
         }

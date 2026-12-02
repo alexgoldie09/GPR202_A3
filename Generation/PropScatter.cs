@@ -1,4 +1,5 @@
 using GPR202_A3.Scene;
+using GPR202_A3.Utilities;
 using OpenTK.Mathematics;
 
 namespace GPR202_A3.Generation
@@ -70,12 +71,12 @@ namespace GPR202_A3.Generation
         /// </summary>
         private static Matrix4 CreateTransform(ScatterRules rules, Random random, Vector2 spot, float ground)
         {
-            float scale = RandomBetween(random, rules.MinScale, rules.MaxScale);
+            float scale = MathUtils.RandomBetween(random, rules.MinScale, rules.MaxScale);
 
             // Turn around Y, then lean around a random flat axis
-            float yaw = RandomBetween(random, 0f, MathHelper.TwoPi);
-            float tilt = MathHelper.DegreesToRadians(RandomBetween(random, 0f, rules.MaxTilt));
-            float tiltDirection = RandomBetween(random, 0f, MathHelper.TwoPi);
+            float yaw = MathUtils.RandomBetween(random, 0f, MathHelper.TwoPi);
+            float tilt = MathHelper.DegreesToRadians(MathUtils.RandomBetween(random, 0f, rules.MaxTilt));
+            float tiltDirection = MathUtils.RandomBetween(random, 0f, MathHelper.TwoPi);
             var tiltAxis = new Vector3(MathF.Cos(tiltDirection), 0f, MathF.Sin(tiltDirection));
             Quaternion rotation = Quaternion.FromAxisAngle(tiltAxis, tilt) * Quaternion.FromAxisAngle(Vector3.UnitY, yaw);
 
@@ -90,11 +91,11 @@ namespace GPR202_A3.Generation
         /// </summary>
         private static Vector2 RandomSpotInRing(Random random, float minDistance, float maxDistance)
         {
-            float angle = RandomBetween(random, 0f, MathHelper.TwoPi);
+            float angle = MathUtils.RandomBetween(random, 0f, MathHelper.TwoPi);
 
             // Picking the squared distance evenly (then taking the root) stops spots bunching near the middle,
             // since the outer part of the ring has more area
-            float distance = MathF.Sqrt(RandomBetween(random, minDistance * minDistance, maxDistance * maxDistance));
+            float distance = MathF.Sqrt(MathUtils.RandomBetween(random, minDistance * minDistance, maxDistance * maxDistance));
 
             return new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance;
         }
@@ -127,11 +128,6 @@ namespace GPR202_A3.Generation
             }
             return true;
         }
-
-        /// <summary>
-        /// A random number between min and max.
-        /// </summary>
-        private static float RandomBetween(Random random, float min, float max) => min + (float)random.NextDouble() * (max - min);
         #endregion
     }
 }

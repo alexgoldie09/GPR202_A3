@@ -1,6 +1,7 @@
 using GPR202_A3.Debugging;
 using GPR202_A3.Graphics;
 using GPR202_A3.Loading;
+using GPR202_A3.Utilities;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
@@ -174,7 +175,7 @@ namespace GPR202_A3.Scene
             _root.Position += Forward * FLYSPEED * deltaTime + Vector3.UnitY * liftInput * CLIMBRATE * deltaTime;
 
             // Ease the tilt towards the stick (the same amount per second at any frame rate)
-            float blend = 1f - MathF.Exp(-TILTRESPONSE * deltaTime);
+            float blend = MathUtils.SmoothingBlend(TILTRESPONSE, deltaTime);
             _bank = MathHelper.Lerp(_bank, turnInput * MAXBANK, blend);
             _pitch = MathHelper.Lerp(_pitch, liftInput * MAXPITCH, blend);
 
