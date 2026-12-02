@@ -35,20 +35,6 @@ namespace GPR202_A3.UI
         public bool FitContent { get; }
 
         /// <summary>
-        /// How each line lines up inside the box. Starts matching the anchor (right anchors align right, and so on).
-        /// </summary>
-        public TextAlignment Alignment
-        {
-            get => _alignment;
-            set
-            {
-                if (_alignment == value) return;
-                _alignment = value;
-                IsDirty = true;
-            }
-        }
-
-        /// <summary>
         /// Whether the box is drawn.
         /// </summary>
         public bool Visible
@@ -90,7 +76,7 @@ namespace GPR202_A3.UI
 
         #region Private Fields
         private readonly List<(string Text, Color4 Color)> _lines = new();
-        private TextAlignment _alignment;
+        private readonly TextAlignment _alignment;
         private bool _visible = true;
 
         // Seconds left before ShowFor hides the box. 0 = no timer.
@@ -211,16 +197,6 @@ namespace GPR202_A3.UI
             HasBackground = true;
             BackgroundColor = color;
             Padding = padding;
-            IsDirty = true;
-        }
-
-        /// <summary>
-        /// Takes the background away.
-        /// </summary>
-        public void RemoveBackground()
-        {
-            HasBackground = false;
-            Padding = 0f;
             IsDirty = true;
         }
 

@@ -5,13 +5,9 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Scene
 {
     /// <summary>
-    /// Level of detail for the terrain (geomipmapping, de Boer 2000; the pattern follows ogldev's Terrain7).
-    /// The grid is cut into square patches. Near patches are drawn with every vertex, far ones with every 2nd,
-    /// 4th, 8th... vertex, and patches outside the camera's view aren't drawn at all.
-    ///
-    /// Every patch uses the same index lists: they're numbered from the patch's corner, and the draw call adds
-    /// the patch's first vertex (base vertex). The terrain's vertex shader already turns the vertex number back
-    /// into a grid position, so it works unchanged.
+    /// Level of detail for the terrain: each patch is drawn with every vertex, every 2nd, 4th, 8th... vertex, or not at all.
+    /// The terrain's vertex shader already turns the vertex number into a grid position, so the index buffer only needs to number the vertices from each patch's corner.
+    /// The draw call adds the patch's base vertex, and the shader adds the patch's world position.   
     /// </summary>
     internal class TerrainLod
     {
@@ -60,6 +56,7 @@ namespace GPR202_A3.Scene
         #endregion
 
         #region Private Fields
+        // The grid's size and spacing, and how many patches fit along each side
         private readonly int _gridSize;
         private readonly int _patchesPerSide;
         private readonly float _spacing;

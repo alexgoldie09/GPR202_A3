@@ -5,12 +5,17 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Scene
 {
     /// <summary>
-    /// The game's particle effects: confetti when a balloon pops, fire and smoke when the plane crashes,
-    /// and a smoke trail behind the plane. Game calls BalloonPop() and Crash(); the trail follows the plane by itself.
+    /// A collection of particle emitters for the game's effects: confetti, fire, smoke and the plane's exhaust.
+    /// Each effect has its own settings, and the emitters are updated and drawn together.
     /// </summary>
     internal class Effects
     {
         #region Constants
+        // How far above the ground a crash's fire and smoke start, so they don't begin inside the sand
+        private const float CRASHLIFT = 1f;
+        #endregion
+        
+        #region Static Fields
         // Gravity, in units per second per second
         private static readonly Vector3 Gravity = new(0f, -9.8f, 0f);
 
@@ -56,7 +61,7 @@ namespace GPR202_A3.Scene
             Billboard = true, Additive = false, Ground = GroundContact.None
         };
 
-        // The plane's trail: a steady stream of light smoke from the tail
+        // The plane's trails: a steady stream of light smoke from behind each rocket rack
         private static readonly EmitterSettings Exhaust = new()
         {
             MaxParticles = 300, EmitRate = 30f,
@@ -76,9 +81,6 @@ namespace GPR202_A3.Scene
 
         // Backwards along the model, the way the smoke is blown
         private static readonly Vector3 ModelBackward = -Vector3.UnitZ;
-
-        // How far above the ground a crash's fire and smoke start, so they don't begin inside the sand
-        private const float CRASHLIFT = 1f;
         #endregion
 
         #region Public Fields
@@ -94,6 +96,7 @@ namespace GPR202_A3.Scene
         #endregion
 
         #region Private Fields
+        // Cached references to the particle system and its emitters for each effect
         private readonly ParticleSystem _system = new();
         private readonly ParticleEmitter _confetti;
         private readonly ParticleEmitter _fire;
@@ -139,7 +142,7 @@ namespace GPR202_A3.Scene
         }
 
         /// <summary>
-        /// Keeps the trail at the plane's tail, then updates every particle. Call every update.
+        /// Keeps the trails behind the wings, then updates every particle. Call every update.
         /// </summary>
         /// <param name="plane">The plane to trail behind (null = no trail).</param>
         /// <param name="deltaTime">Seconds since the last update.</param>

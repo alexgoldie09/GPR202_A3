@@ -20,7 +20,7 @@ namespace GPR202_A3.Graphics
         #region Public API
         /// <summary>
         /// Works out the planes from a camera's view and projection matrices multiplied together
-        /// (Gribb and Hartmann's method: each plane is a sum or difference of two columns of the matrix).
+        /// Each plane is a sum or difference of two columns of the matrix.
         /// </summary>
         /// <param name="viewProjection">view * projection (row-vector order, as everywhere else in the project).</param>
         public void Update(Matrix4 viewProjection)

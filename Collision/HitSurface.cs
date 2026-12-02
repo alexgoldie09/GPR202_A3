@@ -5,16 +5,9 @@ namespace GPR202_A3.Collision
     /// </summary>
     internal enum HitSurface
     {
-        /// <summary>The sand (leaves a crater).</summary>
         Ground,
-
-        /// <summary>The oasis.</summary>
         Water,
-
-        /// <summary>A palm tree or a rock.</summary>
         Prop,
-
-        /// <summary>Stayed outside the play area too long (blows up in the air).</summary>
         OutOfBounds
     }
 }

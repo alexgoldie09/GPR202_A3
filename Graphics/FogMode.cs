@@ -1,7 +1,7 @@
 namespace GPR202_A3.Graphics
 {
     /// <summary>
-    /// The fog equations F11 cycles through. The values are #defined into every shader as FOGMODE_ constants
+    /// The fog equations F5 cycles through. The values are #defined into every shader as FOGMODE_ constants
     /// (the same way as DebugView), so the C# and GLSL always agree.
     /// </summary>
     internal enum FogMode

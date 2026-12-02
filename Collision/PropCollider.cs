@@ -3,8 +3,8 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Collision
 {
     /// <summary>
-    /// One placed prop's collider: its model's triangles, where this copy sits, and a world box around it.
-    /// The box is only the quick "is the plane close?" check; the triangles decide whether it actually hit.
+    /// A copy of a model's triangles, placed in the world with a matrix.
+    /// The plane tests its probe points against these triangles.
     /// </summary>
     internal class PropCollider
     {

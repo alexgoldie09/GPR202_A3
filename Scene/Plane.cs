@@ -25,11 +25,7 @@ namespace GPR202_A3.Scene
         // Stick
         private const float STICKRANGE = 0.5f; // moving the mouse this fraction of the window gives full stick
         private const float DEADZONE = 0.05f; // stick values smaller than this are ignored
-
-        // true: moving the mouse down (pulling back, like a flight stick) climbs. false: moving it up climbs.
-        // (static readonly instead of const, so the compiler doesn't warn that one branch never runs)
-        private static readonly bool PullBackToClimb = true;
-
+        
         // Visual tilt
         private const float MAXBANK = 30f; // roll at full turn, degrees
         private const float MAXPITCH = 15f; // nose up/down at full climb, degrees
@@ -42,6 +38,11 @@ namespace GPR202_A3.Scene
         private const float METALLIC = 1f;
         private const float ROUGHNESS = 1f;
         private const float DETAILSCALE = 2f; // how many times the metal maps repeat across the body
+        #endregion
+        
+        #region Static Fields
+        // true: moving the mouse down (pulling back, like a flight stick) climbs. false: moving it up climbs.
+        private static readonly bool PullBackToClimb = true;
         #endregion
 
         #region Public Fields

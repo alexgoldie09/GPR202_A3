@@ -11,8 +11,7 @@ using AssimpMesh = Assimp.Mesh;
 namespace GPR202_A3.Loading
 {
     /// <summary>
-    /// Loads model files with Assimp into MeshData, ready to upload with Mesh.
-    /// Every model gets the same post-processing, and each part of a file can be kept separate.
+    /// Loads a model file into one or more MeshData objects, which hold the vertex and index data for OpenGL.
     /// </summary>
     internal static class ModelLoader
     {

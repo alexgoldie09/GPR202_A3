@@ -3,15 +3,16 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Collision
 {
     /// <summary>
-    /// An axis-aligned bounding box (AABB): the smallest box, lined up with the world axes, that fits around something.
-    /// Ported from CustomBounds in my ShootEmTanks3D collision engine, with the slab test from its SegmentIntersectsAABB.
-    /// Here the boxes are the quick checks in front of the real triangles.
+    /// An axis-aligned box in 3D space, defined by its two opposite corners.
     /// </summary>
     internal readonly struct Bounds
     {
         #region Constants
         // Below this, a line counts as parallel to a pair of faces (so it can't cross them)
         private const float PARALLELEPSILON = 1e-6f;
+
+        // A box has eight corners
+        private const int BOXCORNERS = 8;
         #endregion
 
         #region Public Fields
@@ -24,16 +25,6 @@ namespace GPR202_A3.Collision
         /// The corner with the largest x, y and z.
         /// </summary>
         public Vector3 Max { get; }
-
-        /// <summary>
-        /// The middle of the box.
-        /// </summary>
-        public Vector3 Centre => (Min + Max) / 2f;
-
-        /// <summary>
-        /// The box's width, height and depth.
-        /// </summary>
-        public Vector3 Size => Max - Min;
         #endregion
 
         #region Constructors
@@ -57,7 +48,7 @@ namespace GPR202_A3.Collision
             Vector3 min = new(float.MaxValue);
             Vector3 max = new(float.MinValue);
 
-            for (int corner = 0; corner < 8; corner++)
+            for (int corner = 0; corner < BOXCORNERS; corner++)
             {
                 // Each bit of the corner number picks min or max on one axis
                 Vector3 local = new(
@@ -74,22 +65,6 @@ namespace GPR202_A3.Collision
         }
 
         /// <summary>
-        /// Whether a point is inside the box (or on its surface).
-        /// </summary>
-        public bool Contains(Vector3 point) =>
-            point.X >= Min.X && point.X <= Max.X &&
-            point.Y >= Min.Y && point.Y <= Max.Y &&
-            point.Z >= Min.Z && point.Z <= Max.Z;
-
-        /// <summary>
-        /// Whether two boxes overlap (they have to overlap on all three axes).
-        /// </summary>
-        public bool Intersects(Bounds other) =>
-            Min.X <= other.Max.X && Max.X >= other.Min.X &&
-            Min.Y <= other.Max.Y && Max.Y >= other.Min.Y &&
-            Min.Z <= other.Max.Z && Max.Z >= other.Min.Z;
-
-        /// <summary>
         /// The point on or in the box closest to a position (the position clamped to the box).
         /// </summary>
         public Vector3 ClosestPoint(Vector3 point) => Vector3.Clamp(point, Min, Max);
@@ -101,7 +76,7 @@ namespace GPR202_A3.Collision
             (ClosestPoint(centre) - centre).LengthSquared <= radius * radius;
 
         /// <summary>
-        /// Whether the line from start to end goes through the box (the slab method, from SegmentIntersectsAABB).
+        /// Whether the line from start to end goes through the box (the slab method).
         /// Each axis gives the part of the line between that axis' two faces; if those parts all overlap,
         /// the line is inside the box for that stretch.
         /// </summary>

@@ -4,8 +4,8 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Collision
 {
     /// <summary>
-    /// A model's triangles, kept on the CPU for collision ("complex as simple" in Unreal: the visible mesh is the collider).
-    /// Stored once per model in its own units; each placed copy moves the line being tested into these units instead.
+    /// A mesh of triangles that can be collided with.
+    /// The triangles are in the model's own units, so the plane's position is converted to those units before testing.
     /// </summary>
     internal class CollisionMesh
     {
@@ -19,11 +19,6 @@ namespace GPR202_A3.Collision
         /// The box around the triangles, in the model's own units.
         /// </summary>
         public Bounds Bounds { get; }
-
-        /// <summary>
-        /// How many triangles there are.
-        /// </summary>
-        public int TriangleCount => _triangles.Count;
         #endregion
 
         #region Private Fields
@@ -35,7 +30,7 @@ namespace GPR202_A3.Collision
         /// <summary>
         /// Constructor that copies the triangles out of some meshes.
         /// </summary>
-        /// <param name="meshes">The meshes to collide with (e.g. the palm's trunk and crown, but not its leaves).</param>
+        /// <param name="meshes">The meshes to collide with (e.g. the palm's trunk and crown).</param>
         public CollisionMesh(IEnumerable<MeshData> meshes)
         {
             Vector3 min = new(float.MaxValue);
@@ -89,7 +84,7 @@ namespace GPR202_A3.Collision
 
         #region Helper Methods
         /// <summary>
-        /// The Möller–Trumbore test: solves for where the line meets the triangle's plane, as a fraction along the line
+        /// Solves for where the line meets the triangle's plane, as a fraction along the line
         /// and as two barycentric coordinates (u, v). It's a hit if the point is on the line and inside the triangle.
         /// </summary>
         private static bool SegmentHitsTriangle(Vector3 start, Vector3 direction, Vector3 corner, Vector3 edgeOne,

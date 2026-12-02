@@ -24,23 +24,19 @@ namespace GPR202_A3.UI
 
         // Starting size of the vertex array (it doubles when more is needed)
         private const int STARTFLOATS = 1024;
-
-        // Background quads use this as their texture coordinate, which tells Text.frag to fill them with plain colour
-        private static readonly Vector2 SolidUV = new(-1f, -1f);
-
+        
         // Orthographic projection depth range (the HUD is flat, so anything around 0 works)
         private const float NEARDEPTH = -1f;
         private const float FARDEPTH = 1f;
         #endregion
-
-        #region Public Fields
-        /// <summary>
-        /// How many times the vertices have been rebuilt (for measuring how often the HUD changes).
-        /// </summary>
-        public int RebuildCount { get; private set; }
+        
+        #region Static Fields
+        // Background quads use this as their texture coordinate, which tells Text.frag to fill them with plain colour
+        private static readonly Vector2 SolidUV = new(-1f, -1f);
         #endregion
 
         #region Private Fields
+        // The font, shader and blocks that make up the HUD
         private readonly Font _font;
         private readonly ShaderProgram _shader;
         private readonly List<TextBlock> _blocks = new();
@@ -109,15 +105,6 @@ namespace GPR202_A3.UI
             _blocks.Add(block);
             _layoutChanged = true;
             return block;
-        }
-
-        /// <summary>
-        /// Takes a block off the HUD.
-        /// </summary>
-        public void Remove(TextBlock block)
-        {
-            if (_blocks.Remove(block))
-                _layoutChanged = true;
         }
 
         /// <summary>
@@ -225,7 +212,6 @@ namespace GPR202_A3.UI
 
             _vertexCount = _floatCount / FLOATSPERVERTEX;
             _layoutChanged = false;
-            RebuildCount++;
         }
 
         /// <summary>

@@ -5,10 +5,8 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Gameplay
 {
     /// <summary>
-    /// The rules of the game: the balloons, the game state (playing, crashed, won), crashing,
-    /// the play area countdown, and starting a new game.
-    /// Game owns the window and the drawing; this owns what's happening in the game.
-    /// It tells Game when something happens (the events below) instead of reaching into the HUD or effects itself.
+    /// Keeps track of the balloons, the plane's state, and whether the game is won or lost.
+    /// Raises events for the Game class to show messages and effects.
     /// </summary>
     internal class GameManager
     {

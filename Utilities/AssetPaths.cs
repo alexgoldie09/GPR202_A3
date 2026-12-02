@@ -6,7 +6,7 @@ namespace GPR202_A3.Utilities
     /// </summary>
     internal static class AssetPaths
     {
-        #region Private Fields
+        #region Static Fields
         // The folder the executable runs from
         private static readonly string Root = AppContext.BaseDirectory;
         #endregion

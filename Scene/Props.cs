@@ -15,7 +15,20 @@ namespace GPR202_A3.Scene
         #region Constants
         // Seed for the placement (change it for a different, but repeatable, layout)
         private const int SEED = 2026;
+        
+        // Name of the leaf material in PalmTree.obj
+        private const string LEAFMATERIAL = "Leaf";
 
+        // Surface roughness (1 = fully matte)
+        private const float BARKROUGHNESS = 0.9f;
+        private const float LEAFROUGHNESS = 0.8f;
+        private const float ROCKROUGHNESS = 1f; // multiplies the roughness map, so 1 uses the map as it is
+
+        // Leaves: pixels less opaque than this are cut out
+        private const float LEAFALPHACUTOFF = 0.5f;
+        #endregion
+        
+        #region Static Fields
         // Palms: a ring around the oasis, between the shore and the rim
         private static readonly ScatterRules PalmRules = new()
         {
@@ -41,30 +54,13 @@ namespace GPR202_A3.Scene
             Count = 40, MinDistance = 240f, MaxDistance = 1500f, Spacing = 32f, MaxSlope = 30f,
             MinHeightAboveWater = 1f, MinScale = 0.5f, MaxScale = 1.4f, MaxTilt = 20f, SinkDepth = 1.5f
         };
-
-        // Leaves: pixels less opaque than this are cut out
-        private const float LEAFALPHACUTOFF = 0.5f;
-
+        
         // Whether the plane crashes into palm leaves. Off, since the leaf quads are bigger than the leaves you see,
         // so the plane can clip the fronds and only the trunk and crown are solid.
-        // (static readonly instead of const, so the compiler doesn't warn that one branch never runs)
         private static readonly bool LeavesAreSolid = false;
-
-        // Name of the leaf material in PalmTree.obj
-        private const string LEAFMATERIAL = "Leaf";
-
-        // Surface roughness (1 = fully matte)
-        private const float BARKROUGHNESS = 0.9f;
-        private const float LEAFROUGHNESS = 0.8f;
-        private const float ROCKROUGHNESS = 1f; // multiplies the roughness map, so 1 uses the map as it is
         #endregion
 
         #region Public Fields
-        /// <summary>
-        /// Total props placed.
-        /// </summary>
-        public int InstanceCount { get; private set; }
-
         /// <summary>
         /// Draw calls per frame for every prop.
         /// </summary>
@@ -182,7 +178,6 @@ namespace GPR202_A3.Scene
         private void AddModel(InstancedModel model, List<Matrix4> instances)
         {
             _models.Add(model);
-            InstanceCount += model.InstanceCount;
             DrawCalls += model.DrawCalls;
 
             foreach (Matrix4 instance in instances)

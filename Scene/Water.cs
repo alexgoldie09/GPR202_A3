@@ -29,11 +29,7 @@ namespace GPR202_A3.Scene
         private const int NORMALMAPSEED = 7;
         private const float RIPPLETILESIZE = 70f; // world units per repeat of the ripples
         private const float SECONDLAYERSCALE = 1.6f; // the second ripple layer repeats this many times more often
-
-        // Each ripple layer drifts in its own direction, in texture repeats per second
-        private static readonly Vector2 FirstRippleVelocity = new(0.05f, 0.02f);
-        private static readonly Vector2 SecondRippleVelocity = new(-0.03f, 0.045f);
-
+        
         // Texture units
         private const int REFLECTIONUNIT = 0;
         private const int REFRACTIONUNIT = 1;
@@ -46,6 +42,12 @@ namespace GPR202_A3.Scene
 
         // Corners of the quad's clip-space box, for the visibility check (the six sides of the view)
         private const int CORNERCOUNT = 4;
+        #endregion
+        
+        #region Static Fields
+        // Each ripple layer drifts in its own direction, in texture repeats per second
+        private static readonly Vector2 FirstRippleVelocity = new(0.05f, 0.02f);
+        private static readonly Vector2 SecondRippleVelocity = new(-0.03f, 0.045f);
         #endregion
 
         #region Public Fields

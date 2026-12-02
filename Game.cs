@@ -21,61 +21,13 @@ namespace GPR202_A3
     internal class Game : GameWindow
     {
         #region Constants
-        // Sunlight for every lit shader. The direction is the way the light travels,
-        // from the sun in the skybox's left (-X) face, about 24 degrees above the horizon.
-        private static readonly Vector3 SunDirection = new(1f, -0.45f, -0.37f);
-        private static readonly Vector3 SunColor = new(1f, 0.95f, 0.85f); // warm desert sunlight
+        // The ambient light strength, which is multiplied by the sun's color and added to every lit pixel.
         private const float AMBIENTSTRENGTH = 0.45f;
 
         // Size of the crater a crash into the sand leaves
         private const float CRATERRADIUS = 18f;
         private const float CRATERDEPTH = 8f;
-
-        // Clip plane for the main pass. Clipping is off then, so it isn't used; this just gives the uniform a value.
-        private static readonly Vector4 NoClipPlane = Vector4.Zero;
-
-        // Shown where nothing is drawn (normally covered by the skybox)
-        private static readonly Color4 ClearColor = new(0.3f, 0.4f, 0.5f, 1f);
-
-        // HUD text sizes, as whole-number multiples of the font's 16px (whole numbers keep the pixels even)
-        private const int TITLESCALE = 3;
-        private const int HUDSCALE = 2;
-        private const int DEBUGSCALE = 1;
-        private const int ALERTSCALE = 3;
-
-        // HUD backgrounds: dark and see-through, with a few pixels around the text
-        private static readonly Color4 PanelColor = new(0f, 0f, 0f, 0.45f);
-        private const float PANELPADDING = 3f;
-
-        // HUD text colours
-        private static readonly Color4 TitleColor = Color4.White;
-        private static readonly Color4 BalloonColor = Color4.Gold;
-        private static readonly Color4 MessageColor = Color4.Yellow;
-        private static readonly Color4 ReadoutColor = Color4.White;
-        private static readonly Color4 ControlsColor = Color4.Plum;
-        private static readonly Color4 WarningColor = Color4.OrangeRed;
-        private static readonly Color4 WinColor = Color4.Gold;
-
-        // Seconds a message like "Balloon collected!" stays on screen
-        private const float MESSAGEDURATION = 3f;
-
-        // Texture unit for the HUD font (the HUD draws last, so it can share the albedo unit)
-        private const int HUDFONTUNIT = 0;
-
-        // Lines of the debug block
-        private const int FRAMELINE = 0;
-        private const int PARTICLESLINE = 1;
-        private const int TERRAINLINE = 2;
-        private const int VIEWLINE = 3;
-        private const int CONTROLSLINE = 4;
-
-        // For showing triangle counts in thousands
-        private const float THOUSAND = 1000f;
-
-        // Seconds between debug readout refreshes (the frame timings only change this often anyway,
-        // and the particle count would otherwise change, and rebuild the HUD, every frame)
-        private const float READOUTINTERVAL = 0.5f;
-
+        
         // Engine sound: pitch (playback speed) at full climb and full dive, easing back to 1 when level.
         // It's a bit louder on the climb, like it's working harder.
         private const float ENGINECLIMBPITCH = 1.25f;
@@ -83,6 +35,22 @@ namespace GPR202_A3
         private const float ENGINECLIMBVOLUME = 1.15f;
         private const float NORMALPITCH = 1f;
         private const float NORMALVOLUME = 1f;
+        #endregion
+        
+        #region Static Fields
+        // Sunlight for every lit shader. The direction is the way the light travels,
+        // from the sun in the skybox's left (-X) face, about 24 degrees above the horizon.
+        private static readonly Vector3 SunDirection = new(1f, -0.45f, -0.37f);
+        private static readonly Vector3 SunColor = new(1f, 0.95f, 0.85f); // warm desert sunlight
+
+        // Clip plane for the main pass. Clipping is off then, so it isn't used; this just gives the uniform a value.
+        private static readonly Vector4 NoClipPlane = Vector4.Zero;
+
+        // Shown where nothing is drawn (normally covered by the skybox)
+        private static readonly Color4 ClearColor = new(0.3f, 0.4f, 0.5f, 1f);
+
+        // Confetti bursts a bit above a collected balloon's centre
+        private static readonly Vector3 BalloonConfettiOffset = new(0f, 10f, 0f);
 
         // Every debug key (pressing one refreshes the debug readout straight away)
         private static readonly Keys[] DebugKeys = [Keys.F1, Keys.F2, Keys.F3, Keys.F4, Keys.F5];
@@ -113,28 +81,8 @@ namespace GPR202_A3
         // Frame, CPU and GPU timing
         private readonly FrameTimer _frameTimer = new();
 
-        // How long OnLoad took
-        private double _loadMs;
-
-        // HUD: the game title (top centre), balloons left (bottom right), timed messages (below the middle),
-        // and the debug readouts (bottom left)
-        private Font? _font;
-        private Hud? _hud;
-        private TextBlock? _titleText;
-        private TextBlock? _balloonText;
-        private TextBlock? _messageText;
-        private TextBlock? _debugText;
-        private TextBlock? _alertText; // "Turn back!", crashed and won, a bit above the middle
-        
-        // Gap between the HUD and the screen edges, in pixels
-        private Vector2 _screenMarginOffset = new(12f, 12f);
-        // Where the timed message sits: centred across the screen, 180 pixels below the middle
-        private Vector2 _messageOffset = new(0f, 180f);
-        // Where the alerts sit: centred across the screen, 120 pixels above the middle
-        private Vector2 _alertOffset = new(0f, -120f);
-
-        // Counts down to the next debug readout refresh
-        private float _readoutTimer;
+        // The HUD (title, balloons left, messages, alerts and debug readouts)
+        private GameHud? _gameHud;
 
         // Scene
         private Camera? _camera;
@@ -146,18 +94,13 @@ namespace GPR202_A3
         private Effects? _effects;
         private AudioManager? _audio;
 
-        // Fog settings, shared by every world shader (F12 changes the mode)
-        private Fog? _fog;
         private Water? _water;
-        
-        // Particles
-        private Vector3 _balloonConfettiOffset = new(0f, 10f, 0f);
+
+        // Fog settings, shared by every world shader (F5 changes the mode)
+        private Fog? _fog;
 
         // Game state
         private readonly GameManager _gameManager = new();
-
-        // What the plane last crashed into, for the crash message
-        private HitSurface _crashSurface;
         #endregion
 
         #region Constructors
@@ -190,9 +133,7 @@ namespace GPR202_A3
 
             // --- Debugging and HUD Setup ---
             _frameTimer.Initialize();
-            _font = new Font("UI/BitPapAtlas.png", HUDFONTUNIT);
-            _hud = new Hud(_font, _width, _height);
-            SetupHud(_hud);
+            _gameHud = new GameHud(_title, _width, _height, _gameManager);
 
             // --- Render state ---
             GL.ClearColor(ClearColor);
@@ -211,8 +152,7 @@ namespace GPR202_A3
 
             // --- Scene ---
             // Six faces in OpenGL's cube map order: +X, -X, +Y, -Y, +Z, -Z
-            _skybox = new Skybox(["Skybox/right.jpg", "Skybox/left.jpg", "Skybox/top.jpg",
-                                  "Skybox/bottom.jpg", "Skybox/front.jpg", "Skybox/back.jpg"]);
+            _skybox = new Skybox(["Skybox/px.png", "Skybox/nx.png", "Skybox/py.png", "Skybox/ny.png", "Skybox/pz.png", "Skybox/nz.png"]);
             _terrain = new Terrain(); // first, so things can be placed on it
             _terrain.SetLighting(SunDirection, SunColor, AMBIENTSTRENGTH);
             _framebufferSize = FramebufferSize;
@@ -242,8 +182,7 @@ namespace GPR202_A3
             _gameManager.StartNewGame(_plane);
 
             loadTimer.Stop();
-            _loadMs = loadTimer.Elapsed.TotalMilliseconds;
-            Log.Info($"Load time: {_loadMs:0} ms");
+            Log.Info($"Load time: {loadTimer.Elapsed.TotalMilliseconds:0} ms");
             Log.CheckGLError("OnLoad");
         }
 
@@ -266,8 +205,7 @@ namespace GPR202_A3
             _modelShader?.Delete();
             _instancedShader?.Delete();
             _frameTimer.Delete();
-            _hud?.Delete();
-            _font?.Delete();
+            _gameHud?.Delete();
         }
 
         /// <summary>
@@ -284,7 +222,7 @@ namespace GPR202_A3
 
             _camera?.SetScreenSize(_width, _height);
             UploadProjection();
-            _hud?.SetScreenSize(_width, _height);
+            _gameHud?.SetScreenSize(_width, _height);
         }
 
         /// <summary>
@@ -319,7 +257,7 @@ namespace GPR202_A3
 
             // Seconds since the last update, so movement doesn't depend on the frame rate
             float deltaTime = (float)args.Time;
-            _hud?.Update(deltaTime);
+            _gameHud?.Update(deltaTime);
 
             KeyboardState kb = KeyboardState;
             if (kb.IsKeyPressed(Keys.Escape) || kb.IsKeyPressed(Keys.Q))
@@ -332,13 +270,14 @@ namespace GPR202_A3
             if (kb.IsKeyPressed(Keys.M) && _audio != null)
             {
                 _audio.Muted = !_audio.Muted;
-                _readoutTimer = 0f;
+                _gameHud?.RefreshReadout();
             }
 
             // A debug key refreshes the readout straight away, so the toggles respond instantly
             if (HandleDebugKeys(kb))
-                _readoutTimer = 0f;
-            UpdateDebugText(deltaTime);
+                _gameHud?.RefreshReadout();
+            _gameHud?.UpdateReadout(deltaTime, _frameTimer, _effects, _terrain, _fog, _audio,
+                (_debugView, _useLighting, _useBackfaceCulling, _useVSync));
 
             // Pause while the window isn't focused
             if (!IsFocused || _plane == null || _camera == null)
@@ -348,7 +287,6 @@ namespace GPR202_A3
             if (!_gameManager.PlaneDestroyed)
                 _plane.Update(MouseState, _width, _height, deltaTime);
             _gameManager.Update(_plane, deltaTime);
-            UpdateAlertText();
             UpdateAudio();
 
             Plane? trailPlane = _gameManager.PlaneDestroyed ? null : _plane; // no smoke trail once it's gone
@@ -401,7 +339,7 @@ namespace GPR202_A3
                 _effects?.Render(view, _camera.Position);
             }
 
-            _hud?.Render();
+            _gameHud?.Render();
 
             _frameTimer.EndFrame(args.Time);
             Context.SwapBuffers();
@@ -502,16 +440,14 @@ namespace GPR202_A3
         }
 
         /// <summary>
-        /// What happens on screen when the GameManager starts a new game (it has already reset the balloons and the plane).
+        /// A new game (the GameManager has already reset the balloons and the plane, and the HUD updates itself):
+        /// clear the effects, snap the camera back, and restart the sound.
         /// </summary>
         private void OnGameStarted()
         {
             if (_plane == null)
                 return;
 
-            UpdateBalloonText();
-            if (_messageText != null)
-                _messageText.Visible = false;
             _effects?.Clear(_plane);
             _camera?.SnapTo(_plane.Position, _plane.Forward);
 
@@ -522,12 +458,10 @@ namespace GPR202_A3
         }
 
         /// <summary>
-        /// What happens on screen when the plane crashes: a crater if it hit the sand, then the fire and smoke.
+        /// The plane crashed: a crater if it hit the sand, then the fire, smoke and sound.
         /// </summary>
         private void OnPlaneCrashed(HitSurface surface, Vector3 point)
         {
-            _crashSurface = surface;
-
             // Crater first, so the fire starts on the crater's floor
             if (surface == HitSurface.Ground)
                 _terrain?.AddCrater(point, CRATERRADIUS, CRATERDEPTH);
@@ -547,26 +481,20 @@ namespace GPR202_A3
         }
 
         /// <summary>
-        /// What happens on screen when the last balloon is collected.
+        /// The last balloon collected: the win sting over the paused music.
         /// </summary>
         private void OnGameWon()
         {
-            // The alert says it instead
-            if (_messageText != null)
-                _messageText.Visible = false;
-
             _audio?.Pause(Sound.Music);
             _audio?.PlayOneShot(Sound.WinSting);
         }
 
         /// <summary>
-        /// What happens on screen when the GameManager says a balloon was collected.
+        /// A balloon collected: confetti and a pop.
         /// </summary>
         private void OnBalloonCollected(BalloonState balloon)
         {
-            UpdateBalloonText();
-            _messageText?.ShowFor($"Balloon collected! {_gameManager.BalloonsLeft} remaining", MessageColor, MESSAGEDURATION);
-            _effects?.BalloonPop(balloon.Position + _balloonConfettiOffset); // a bit above the balloon's centre
+            _effects?.BalloonPop(balloon.Position + BalloonConfettiOffset);
             _audio?.PlayOneShot(Sound.BalloonPop);
         }
 
@@ -637,7 +565,7 @@ namespace GPR202_A3
                 VSync = _useVSync ? VSyncMode.On : VSyncMode.Off;
             }
 
-            // F12: next fog mode (off, linear, exponential, exponential squared, height layer)
+            // F5: next fog mode (off, linear, exponential, exponential squared, height layer)
             if (kb.IsKeyPressed(Keys.F5) && _fog != null)
             {
                 _fog.NextMode();
@@ -650,138 +578,6 @@ namespace GPR202_A3
                     return true;
             }
             return false;
-        }
-
-        /// <summary>
-        /// Makes the HUD's blocks. Each one is anchored to a point of the screen, so it stays put when the window resizes.
-        /// </summary>
-        private void SetupHud(Hud hud)
-        {
-            // Game title, top centre
-            _titleText = hud.Add(new TextBlock(new RectTransform(Anchor.TopCentre, _screenMarginOffset), TITLESCALE,
-                PanelColor, PANELPADDING));
-            _titleText.SetText(_title, TitleColor);
-
-            // Balloons left, bottom right
-            _balloonText = hud.Add(new TextBlock(new RectTransform(Anchor.BottomRight, _screenMarginOffset), HUDSCALE,
-                PanelColor, PANELPADDING));
-
-            // Timed messages, below the middle of the screen (hidden until ShowFor is called)
-            _messageText = hud.Add(new TextBlock(new RectTransform(Anchor.Centre, _messageOffset), HUDSCALE));
-            _messageText.Visible = false;
-
-            // Debug readouts, bottom left
-            _debugText = hud.Add(new TextBlock(new RectTransform(Anchor.BottomLeft, _screenMarginOffset), DEBUGSCALE,
-                PanelColor, PANELPADDING));
-
-            // Alerts, above the middle of the screen (hidden while there's nothing to say)
-            _alertText = hud.Add(new TextBlock(new RectTransform(Anchor.Centre, _alertOffset), ALERTSCALE,
-                PanelColor, PANELPADDING));
-            _alertText.Visible = false;
-        }
-
-        /// <summary>
-        /// Shows how many balloons are left. Only called when the count changes.
-        /// </summary>
-        private void UpdateBalloonText() =>
-            _balloonText?.SetText($"Balloons: {_gameManager.BalloonsLeft} / {_gameManager.BalloonsTotal}", BalloonColor);
-
-        /// <summary>
-        /// Shows the alert for what's happening: "Turn back!" outside the play area, or the crash or win message
-        /// with the countdown to the next game. Called every update, but the HUD only rebuilds when the text changes
-        /// (once a second, as the countdown ticks).
-        /// </summary>
-        private void UpdateAlertText()
-        {
-            if (_alertText == null)
-                return;
-
-            int secondsLeft = (int)MathF.Ceiling(_gameManager.ResetTimeLeft);
-
-            if (_gameManager.State == GameState.Won)
-            {
-                _alertText.SetText($"All balloons collected!\nNew game in {secondsLeft}", WinColor);
-                _alertText.Visible = true;
-            }
-            else if (_gameManager.State == GameState.Crashed)
-            {
-                _alertText.SetText($"{CrashMessage(_crashSurface)}\nNew game in {secondsLeft}", WarningColor);
-                _alertText.Visible = true;
-            }
-            else if (_gameManager.OutOfBounds)
-            {
-                int boundsSecondsLeft = (int)MathF.Ceiling(_gameManager.OutOfBoundsTimeLeft);
-                _alertText.SetText($"Turn back!\n{boundsSecondsLeft}", WarningColor);
-                _alertText.Visible = true;
-            }
-            else
-            {
-                _alertText.Visible = false;
-            }
-        }
-
-        /// <summary>
-        /// The crash message for what the plane hit.
-        /// </summary>
-        private static string CrashMessage(HitSurface surface)
-        {
-            switch (surface)
-            {
-                case HitSurface.Water:
-                    return "Crashed into the oasis!";
-                case HitSurface.Prop:
-                    return "Crashed into an obstacle!";
-                case HitSurface.OutOfBounds:
-                    return "Left the play area!";
-                default:
-                    return "Crashed into the sand!";
-            }
-        }
-
-        /// <summary>
-        /// The debug readout lines, refreshed every READOUTINTERVAL seconds. The HUD still only rebuilds
-        /// when one of them actually changes.
-        /// </summary>
-        private void UpdateDebugText(float deltaTime)
-        {
-            if (_debugText == null || !_debugText.Visible)
-                return;
-
-            // Only every READOUTINTERVAL seconds (or straight after a debug key)
-            _readoutTimer -= deltaTime;
-            if (_readoutTimer > 0f)
-                return;
-            _readoutTimer = READOUTINTERVAL;
-
-            _debugText.SetLine(FRAMELINE, $"Frame: {_frameTimer.AverageFrameMs:0.0} ms ({_frameTimer.AverageFps:0} FPS), " +
-                                          $"CPU: {_frameTimer.AverageRenderMs:0.00} ms, GPU: {_frameTimer.AverageGpuMs:0.00} ms",
-                ReadoutColor);
-            int particles = 0;
-            int particleDrawCalls = 0;
-            if (_effects != null)
-            {
-                particles = _effects.AliveCount;
-                particleDrawCalls = _effects.DrawCalls;
-            }
-            _debugText.SetLine(PARTICLESLINE,$"Particles: {particles} ({particleDrawCalls} draw calls)", ReadoutColor);
-            int patchesDrawn = 0;
-            int patchCount = 0;
-            float trianglesK = 0f;
-            if (_terrain != null)
-            {
-                patchesDrawn = _terrain.PatchesDrawn;
-                patchCount = _terrain.PatchCount;
-                trianglesK = _terrain.TrianglesDrawn / THOUSAND;
-            }
-            _debugText.SetLine(TERRAINLINE, $"Terrain: {patchesDrawn}/{patchCount} patches, {trianglesK:0}k triangles",
-                ReadoutColor);
-            _debugText.SetLine(VIEWLINE, $"F1 View: {_debugView}  F2 Lighting: {OnOff(_useLighting)}  " +
-                                         $"F3 Culling: {OnOff(_useBackfaceCulling)}  F4 VSync: {OnOff(_useVSync)}  " +
-                                         $"F5 Fog: {FogModeName()}",
-                ControlsColor);
-            bool muted = _audio != null && _audio.Muted;
-            _debugText.SetLine(CONTROLSLINE, $"Mouse: Steer  M Mute: {OnOff(muted)}  Esc/Q: Quit",
-                ControlsColor);
         }
 
         /// <summary>
@@ -809,7 +605,7 @@ namespace GPR202_A3
         }
 
         /// <summary>
-        /// Uploads the fog settings to every shader that uses them (on load, and when F12 changes the mode).
+        /// Uploads the fog settings to every shader that uses them (on load, and when F5 changes the mode).
         /// </summary>
         private void UploadFog()
         {
@@ -828,20 +624,6 @@ namespace GPR202_A3
             _effects?.SetFog(_fog);
         }
 
-        /// <summary>
-        /// The fog mode's name for the debug readout.
-        /// </summary>
-        private string FogModeName()
-        {
-            if (_fog == null)
-                return OnOff(false);
-            return _fog.Mode.ToString();
-        }
-
-        /// <summary>
-        /// "ON" or "OFF" for the debug readout.
-        /// </summary>
-        private static string OnOff(bool value) => value ? "ON" : "OFF";
         #endregion
     }
 }

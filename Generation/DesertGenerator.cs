@@ -3,24 +3,21 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Generation
 {
     /// <summary>
-    /// Generates the desert's heights in code: rolling sand, dunes from several wind directions,
-    /// and a crater-shaped oasis basin in the centre.
+    /// Generates the desert's heightmap, including the oasis basin and the dunes.
+    /// The dunes are made of ridges across the wind, with a gentle windward side and a steep slip face.
+    /// The ridges meander, and the dunes are blended between several different wind directions, so the patterns cross and make interesting shapes.
+    /// The dunes are also blended with a rolling base of gentle hills, and the oasis basin is a crater that flattens the dunes towards the centre.
+    /// The dunes are taller in some areas and flatter in others, so the desert isn't uniform.
     /// </summary>
     internal static class DesertGenerator
     {
         #region Constants
-        // --- Rolling base: broad, gentle hills under everything ---
+        // Rolling base: broad, gentle hills under everything
         private const float BASESCALE = 700f; // size of the hills, in world units
         private const float BASEHEIGHT = 20f; // tallest hill (never below 0, so dune troughs stay above the water)
         private const int BASEOCTAVES = 3; // layers of noise in the hills
-
-        // --- Main dunes: one ridge pattern per wind, blended by region ---
-        private static readonly Vector2[] MainWinds =
-        [
-            Vector2.Normalize(new Vector2(1f, 0.35f)),
-            Vector2.Normalize(new Vector2(-0.25f, 1f)),
-            Vector2.Normalize(new Vector2(1f, -0.9f))
-        ];
+        
+        // Main dunes: defines the normalized primary wind-direction vectors used to generate and blend the ridge patterns across the desert
         private const float MAINWAVELENGTH = 170f; // distance between crests (shorter = more dunes)
         private const float MAINHEIGHT = 38f; // tallest crest
 
@@ -37,8 +34,7 @@ namespace GPR202_A3.Generation
         private const float DUNEFIELDSTART = -0.6f; // field noise below this = no dunes
         private const float DUNEFIELDFULL = 0.25f; // field noise above this = full-height dunes
 
-        // --- Small dunes: shorter ridges at another angle, in patches ---
-        private static readonly Vector2 SmallWind = Vector2.Normalize(new Vector2(0.6f, -1f));
+        // Small dunes: shorter ridges at another angle, in patches
         private const float SMALLWAVELENGTH = 75f;
         private const float SMALLHEIGHT = 5f;
         private const float SMALLFIELDSCALE = 300f;
@@ -46,33 +42,44 @@ namespace GPR202_A3.Generation
         private const float SMALLFIELDSTART = -0.2f;
         private const float SMALLFIELDFULL = 0.6f;
 
-        // --- Dune shape ---
+        // Dune shape: how much the crests meander, and how much of each dune is the gentle windward side
         private const float WARPSTRENGTH = 0.7f; // how far the crests meander, in wavelengths
         private const float WARPSCALE = 380f; // size of the meanders, in world units
         private const int WARPOCTAVES = 2;
         private const float WINDWARDFRACTION = 0.75f; // how much of each dune is the gentle side (the rest is the steep slip face)
-
-        // --- Noise offsets ---
-        // Each layer reads a different part of the noise, so the layers don't line up with each other.
-        // The values are arbitrary; they just need to be different.
-        private static readonly Vector2 DuneFieldOffset = new(31.7f, -12.3f);
-        private static readonly Vector2 SmallFieldOffset = new(-71.1f, 5.9f);
-        private static readonly Vector2 SmallDuneOffset = new(913f, -377f);
-        private static readonly Vector2 WindRegionOffset = new(47.3f, -19.1f); // multiplied by the wind's number
-        private static readonly Vector2 WindRidgeOffset = new(311f, -173f); // multiplied by the wind's number
-
-        // --- Oasis basin: a crater, just much bigger ---
+        
+        // Oasis basin: a crater, just much bigger than the oasis itself, so the dunes slope down to it
         private const float BASINRADIUS = 160f; // radius to the rim
         private const float BASINDEPTH = 40f; // depth at the centre
         private const float FLATRADIUS = 240f; // dunes are fully flattened inside this distance
         private const float DUNERADIUS = 400f; // dunes are full height beyond this distance
 
-        // --- Crater shape (as fractions of the crater's radius and depth) ---
+        // Crater shape (as fractions of the crater's radius and depth) ---
         private const float RIMHEIGHT = 0.25f; // the rim is a quarter of the depth high
         private const float RIMWIDTH = 0.3f; // how wide the rim is
 
         // How many grid points either side are averaged to round off the crests
         private const int SMOOTHRADIUS = 2;
+        #endregion
+        
+        #region Static Fields
+        // The main winds are all different directions, so the dunes cross each other and make interesting patterns
+        private static readonly Vector2[] MainWinds =
+        [
+            Vector2.Normalize(new Vector2(1f, 0.35f)),
+            Vector2.Normalize(new Vector2(-0.25f, 1f)),
+            Vector2.Normalize(new Vector2(1f, -0.9f))
+        ]; 
+        
+        // Different from the main winds, so the small dunes cross them and make interesting patterns
+        private static readonly Vector2 SmallWind = Vector2.Normalize(new Vector2(0.6f, -1f));
+        
+        // Noise offsets: each layer reads a different part of the noise, so the layers don't line up with each other
+        private static readonly Vector2 DuneFieldOffset = new(31.7f, -12.3f);
+        private static readonly Vector2 SmallFieldOffset = new(-71.1f, 5.9f);
+        private static readonly Vector2 SmallDuneOffset = new(913f, -377f);
+        private static readonly Vector2 WindRegionOffset = new(47.3f, -19.1f); // multiplied by the wind's number
+        private static readonly Vector2 WindRidgeOffset = new(311f, -173f); // multiplied by the wind's number
         #endregion
 
         #region Public API

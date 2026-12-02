@@ -35,7 +35,9 @@ namespace GPR202_A3.Graphics
         // Sun glow: how much the fog takes the sun's colour looking towards it, and how tight the glow is
         private const float SUNGLOW = 0.5f;
         private const float SUNGLOWPOWER = 8f;
+        #endregion
 
+        #region Static Fields
         // Number of fog modes, for cycling through them
         private static readonly int ModeCount = Enum.GetValues<FogMode>().Length;
         #endregion
@@ -48,6 +50,7 @@ namespace GPR202_A3.Graphics
         #endregion
 
         #region Private Fields
+        // Scene inputs cached for fog uniforms: sun direction/colour, water height, and skybox texture unit.
         private readonly Vector3 _sunDirection;
         private readonly Vector3 _sunColor;
         private readonly float _waterLevel;
@@ -73,7 +76,7 @@ namespace GPR202_A3.Graphics
 
         #region Public API
         /// <summary>
-        /// Moves on to the next fog mode (F11).
+        /// Moves on to the next fog mode (F5).
         /// </summary>
         public void NextMode() => Mode = (FogMode)(((int)Mode + 1) % ModeCount);
 
@@ -98,8 +101,10 @@ namespace GPR202_A3.Graphics
             SetIfUsed(shader, "FogSkyHaze", SKYHAZEHEIGHT);
             SetIfUsed(shader, "FogSunGlow", SUNGLOW);
             SetIfUsed(shader, "FogSunGlowPower", SUNGLOWPOWER);
-            if (shader.HasUniform("FogSunDirection")) shader.SetVector3("FogSunDirection", _sunDirection);
-            if (shader.HasUniform("FogSunColor")) shader.SetVector3("FogSunColor", _sunColor);
+            if (shader.HasUniform("FogSunDirection")) 
+                shader.SetVector3("FogSunDirection", _sunDirection);
+            if (shader.HasUniform("FogSunColor")) 
+                shader.SetVector3("FogSunColor", _sunColor);
         }
         #endregion
 

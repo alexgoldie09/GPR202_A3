@@ -1,8 +1,8 @@
 namespace GPR202_A3.Audio
 {
     /// <summary>
-    /// How one sound is set up: its file (or files, to pick from at random), how loud it is,
-    /// whether it loops, and how much its pitch can vary so repeats don't sound identical.
+    /// Represents the settings for a sound. The AudioManager's table says which files and settings each one uses.
+    /// Uses init-only properties so the settings can be set in a single object initializer, and then passed around without being changed.
     /// </summary>
     internal class SoundSettings
     {

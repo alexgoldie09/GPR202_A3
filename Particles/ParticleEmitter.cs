@@ -7,7 +7,7 @@ namespace GPR202_A3.Particles
 {
     /// <summary>
     /// Spawns, moves and draws one kind of particle (confetti, fire, smoke, exhaust).
-    /// It emits continuously while Enabled, or all at once with Burst().
+    /// It emits continuously while Enabled, or all at once.
     /// Live particles are kept packed at the front of a fixed array, and only those are uploaded and drawn,
     /// as instances of one quad (one draw call per emitter).
     /// </summary>
@@ -38,10 +38,13 @@ namespace GPR202_A3.Particles
 
         // Landed particles sit this far above the ground, so they don't flicker into the sand
         private const float GROUNDLIFT = 0.05f;
-
+        
+        private const float FLATANGLE = MathHelper.PiOver2;
+        #endregion
+        
+        #region Static Fields
         // A landed tumbling quad turns to lie flat (its quad is drawn in the XY plane, so 90 degrees around X)
         private static readonly Vector3 FlatAxis = Vector3.UnitX;
-        private const float FLATANGLE = MathHelper.PiOver2;
         #endregion
 
         #region Public Fields
@@ -51,11 +54,10 @@ namespace GPR202_A3.Particles
         public EmitterSettings Settings { get; }
 
         /// <summary>
-        /// Where new particles are born (move it to follow something, like the plane's tail).
+        /// Where new particles are born (move it to follow something, like the plane's wings).
         /// </summary>
         public Vector3 Position { get; set; }
-
-
+        
         /// <summary>
         /// The direction new particles are thrown in. Starts as Settings.Direction.
         /// </summary>

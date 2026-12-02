@@ -1,7 +1,8 @@
 namespace GPR202_A3.Generation
 {
     /// <summary>
-    /// The rules for where one kind of prop can go, and how big and rotated it can be (used by PropScatter).
+    /// The rules for where one kind of prop can go, and how big and rotated it can be.
+    /// Uses init-only properties so the rules can be set in a single object initializer, and then passed around without being changed.
     /// </summary>
     internal class ScatterRules
     {

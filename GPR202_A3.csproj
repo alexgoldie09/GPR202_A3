@@ -24,6 +24,9 @@
   <ItemGroup>
     <None Update="Shaders\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Resource\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Resource\resourcesreferences.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <!--

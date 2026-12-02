@@ -4,8 +4,7 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Generation
 {
     /// <summary>
-    /// Generates the particle atlas: a 2x2 grid of white shapes (soft dot, spark, smoke puff, square),
-    /// in ParticleSprite order. They're white so each particle's colour tints them, and only alpha holds the shape.
+    /// Generates the particle texture atlas, which contains several shapes for the particle system.
     /// </summary>
     internal static class ParticleTextureGenerator
     {

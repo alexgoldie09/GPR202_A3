@@ -1,0 +1,25 @@
+--------- Plane Model --------- 
+P-51 Mustang 3D Model by pb-design (2014)
+
+-------- Balloon Model ---------
+Low poly hot air balloon by stormsurgestudio (2019)
+
+--------- Skybox -----------
+Skybox textures by Team Freestylized (2026)
+
+--------- Terrain -----------
+Sand textures generated with Tools/make_sand_textures.py.
+
+--------- Plane Metal Maps -----------
+Metal 001 by AmbientCG (2018)
+
+--------- Props (rocks and palm tree) -----------
+RockOne, RockTwo and PalmTree models: made in Blender for this project.
+Rock textures by AmbientCG (2018)
+Palm textures by Pamela, n.d.; Pintrest, n.d.
+
+------------ UI ------------
+BitPapAtlas.png by Cile (n.d.)
+
+------------ Audio ---------
+All sounds recorded and mixed in Audacity.

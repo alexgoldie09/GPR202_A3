@@ -9,7 +9,7 @@ namespace GPR202_A3.UI
     /// </summary>
     internal class Font
     {
-        #region Font Atlas Layout
+        #region Constants
         // These must match BitPapAtlas.png
         private const int CELLSIZE = 16; // each character cell is 16x16 pixels
         private const int COLUMNS = 16; // cells per row in the atlas
@@ -19,7 +19,9 @@ namespace GPR202_A3.UI
         private const char MISSINGCHAR = '?'; // drawn instead of characters the atlas doesn't have
         private const int GLYPHPADDING = 1; // characters are drawn 1px in from the cell's left edge
         private const int LINESPACING = 2; // extra gap between lines, in pixels at scale 1
-
+        #endregion
+        
+        #region Static Fields
         // How far to move right after each character (pixels at scale 1), for characters 32..126
         private static readonly int[] Advances =
         [
@@ -40,6 +42,7 @@ namespace GPR202_A3.UI
         #endregion
 
         #region Private Fields
+        // Cached atlas texture, so the font can bind it and free it.
         private readonly Texture _atlas;
         #endregion
 
@@ -66,11 +69,6 @@ namespace GPR202_A3.UI
         /// The distance from one line to the next, in pixels.
         /// </summary>
         public float GetLineHeight(int scale) => (CELLSIZE + LINESPACING) * scale;
-
-        /// <summary>
-        /// The gap between the last line and the bottom of a box, so text doesn't sit on the edge.
-        /// </summary>
-        public float GetLineSpacing(int scale) => LINESPACING * scale;
 
         /// <summary>
         /// How far the drawn character sits left of the pen position (the cell has a blank column on its left).

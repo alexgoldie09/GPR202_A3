@@ -5,10 +5,9 @@ using OpenTK.Audio.OpenAL;
 namespace GPR202_A3.Loading
 {
     /// <summary>
-    /// Reads .wav files into raw samples OpenAL can play. A .wav is a RIFF file: a short header, then "chunks"
-    /// that each start with a 4-letter ID and their size. Only two matter here: "fmt " (channels, sample rate,
-    /// bits per sample) and "data" (the samples). Any others (like Audacity's "LIST" info) are skipped.
-    /// Only 16-bit PCM is supported, which is what Audacity exports by default.
+    /// Loads a .wav file into memory, and returns the samples, their OpenAL format and the sample rate.
+    /// 
+    /// Only 16-bit PCM is supported.
     /// </summary>
     internal static class WavLoader
     {

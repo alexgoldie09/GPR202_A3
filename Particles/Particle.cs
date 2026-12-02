@@ -3,9 +3,8 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Particles
 {
     /// <summary>
-    /// One particle. A struct kept in a fixed array by its emitter and changed in place every frame,
-    /// so spawning and updating particles never allocates memory.
-    /// Fields rather than properties, so the emitter can change them directly in the array.
+    /// A single particle, which is a quad that moves and fades over time.
+    /// The ParticleEmitter spawns many of these, and the ParticleSystem updates and draws them.
     /// </summary>
     internal struct Particle
     {

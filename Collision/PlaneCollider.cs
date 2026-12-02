@@ -23,7 +23,7 @@ namespace GPR202_A3.Collision
         private const int LEFTRACK = 8;
         private const int RIGHTRACK = 9;
 
-        // The points on the plane model (its own units, as in Blender; the nose points along +Z).
+        // The points on the plane model (its own units, the nose points along +Z).
         // Picked from the model's furthest vertices in each direction, plus a few underneath.
         private static readonly Vector3[] ProbePoints =
         [
@@ -48,17 +48,16 @@ namespace GPR202_A3.Collision
             (LEFTWHEEL, LEFTRACK), (RIGHTWHEEL, RIGHTRACK) // down to the wheels
         ];
 
-        // Added to the plane's reach for the quick "is this prop close?" check, so it never misses an edge
+        // How far the plane's probe points reach from its origin, plus a margin for the ground and water checks
         private const float NEARBYMARGIN = 2f;
 
-        // On a slow frame the plane can move further than a trunk is wide, so the frame is tested in steps
-        // no longer than this (about half the thinnest trunk). At 60 FPS that's a single step.
+        // How far a probe point can move in one step before the line it moves along is split into two steps
         private const float MAXSTEPLENGTH = 0.5f;
         #endregion
 
         #region Private Fields
         // The props to check against
-        private IReadOnlyList<PropCollider> _obstacles = Array.Empty<PropCollider>();
+        private IReadOnlyList<PropCollider> _obstacles = [];
 
         // Where each probe point was last frame, and is this frame (world space)
         private readonly Vector3[] _previous = new Vector3[ProbePoints.Length];

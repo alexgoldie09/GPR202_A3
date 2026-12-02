@@ -3,14 +3,12 @@ using OpenTK.Mathematics;
 namespace GPR202_A3.Particles
 {
     /// <summary>
-    /// Everything that makes one kind of particle effect look the way it does. Most values are a range,
-    /// and each new particle picks a random value inside it, so no two particles are the same.
+    /// Settings for a particle emitter, which spawns particles with these properties.
+    /// Uses init-only properties so the settings can be set in a single object initializer, and then passed around without being changed.
     /// </summary>
     internal class EmitterSettings
     {
         #region Public Fields
-        // --- How many ---
-
         /// <summary>
         /// The most particles alive at once. New ones are skipped while it's full.
         /// </summary>
@@ -26,8 +24,6 @@ namespace GPR202_A3.Particles
         /// </summary>
         public int BurstCount { get; init; }
 
-        // --- Life ---
-
         /// <summary>
         /// Shortest life, in seconds.
         /// </summary>
@@ -37,9 +33,7 @@ namespace GPR202_A3.Particles
         /// Longest life, in seconds.
         /// </summary>
         public float MaxLife { get; init; } = 1f;
-
-        // --- Movement ---
-
+        
         /// <summary>
         /// Random distance from the emitter they're born at (inside a sphere this size).
         /// </summary>
@@ -74,9 +68,7 @@ namespace GPR202_A3.Particles
         /// How quickly they slow down from air resistance (0 = never, larger = sooner).
         /// </summary>
         public float Drag { get; init; }
-
-        // --- Look ---
-
+        
         /// <summary>
         /// Smallest starting size, in world units.
         /// </summary>
@@ -117,9 +109,7 @@ namespace GPR202_A3.Particles
         /// Shapes to pick from at random.
         /// </summary>
         public ParticleSprite[] Sprites { get; init; } = [ParticleSprite.SoftDot];
-
-        // --- Drawing ---
-
+        
         /// <summary>
         /// True: the quads always face the camera (fire, smoke). False: they tumble in 3D (confetti).
         /// </summary>

@@ -5,13 +5,9 @@ using OpenTK.Audio.OpenAL;
 namespace GPR202_A3.Audio
 {
     /// <summary>
-    /// Plays the game's sounds with OpenAL. Each .wav is loaded once into a buffer (the sound data),
-    /// and played through a source (the thing that plays it). One-shots share a small pool of sources,
-    /// so nothing is created while the game runs (if they're all busy, the oldest is reused);
-    /// looping sounds each get their own source,
-    /// so they can be stopped, paused and re-pitched by name.
-    /// Everything is 2D: the action always happens right in front of the camera.
-    /// If OpenAL can't start (e.g. OpenAL32.dll is missing on Windows), it logs a warning and every call does nothing.
+    /// Manages the audio device, loads every sound, and plays them on sources.
+    /// The one-shot pool is shared, so a new sound never gets lost if every source is busy.
+    /// Looping sounds have their own source, so they can be paused, resumed, and have their pitch changed while they play.
     /// </summary>
     internal class AudioManager
     {
@@ -37,6 +33,8 @@ namespace GPR202_A3.Audio
 
         // Master volume when not muted
         private const float MASTERVOLUME = 1f;
+        
+        // Master volume when muted
         private const float MUTEDVOLUME = 0f;
 
         // Ends the (empty) list of context settings, as OpenAL expects
@@ -53,7 +51,7 @@ namespace GPR202_A3.Audio
         public bool Available { get; }
         
         /// <summary>
-        /// Mutes everything (the M key). The sounds keep playing silently, so unmuting picks up where they are.
+        /// Mutes everything. The sounds keep playing silently, so unmuting picks up where they are.
         /// </summary>
         public bool Muted
         {
@@ -71,6 +69,7 @@ namespace GPR202_A3.Audio
         #endregion
 
         #region Private Fields
+        // The OpenAL device and context, or null if audio isn't working
         private readonly ALDevice _device;
         private readonly ALContext _context;
 
@@ -133,7 +132,7 @@ namespace GPR202_A3.Audio
         #region Public API
         /// <summary>
         /// Plays a sound once, on a free source from the pool. If every source is busy, the one that's been
-        /// playing longest is cut off and reused, so a new sound (like the win sting) is never lost.
+        /// playing longest is cut off and reused, so a new sound is never lost.
         /// </summary>
         /// <param name="sound">The sound (if it has variants, a random one plays).</param>
         /// <param name="volume">Scales the sound's own volume.</param>

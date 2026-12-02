@@ -5,7 +5,9 @@ namespace GPR202_A3.Graphics
 {
     /// <summary>
     /// An off-screen render target: draw into it instead of the window, then use its colour (and optionally its
-    /// depth) as textures. Used for the water's reflection and refraction, and later for post-processing.
+    /// depth) as textures.
+    ///
+    /// Used for the water's reflection and refraction.
     /// </summary>
     internal class Framebuffer : IGraphicsResources
     {

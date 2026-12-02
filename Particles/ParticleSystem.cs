@@ -50,6 +50,7 @@ namespace GPR202_A3.Particles
         #endregion
 
         #region Private Fields
+        // Cached references to the shader, atlas and quad, and the emitters and random number generator
         private readonly ShaderProgram _shader;
         private readonly Texture _atlas;
         private readonly int _quadVbo;

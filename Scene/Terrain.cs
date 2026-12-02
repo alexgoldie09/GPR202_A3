@@ -41,11 +41,7 @@ namespace GPR202_A3.Scene
         private const int SANDCOLORUNIT = 1;
         private const int SANDNORMALUNIT = 2;
         private const int TERRAINNORMALUNIT = 3;
-
-        // Colours used if a sand texture is missing: plain sand, and a flat normal (pointing straight out)
-        private static readonly (byte R, byte G, byte B) FallbackSandColor = (220, 180, 125);
-        private static readonly (byte R, byte G, byte B) FlatNormalColor = (128, 128, 255);
-
+        
         // Bytes per pixel in the normal map (red, green, blue, alpha), and the largest byte value
         private const int CHANNELS = 4;
         private const float MAXBYTE = 255f;
@@ -59,6 +55,12 @@ namespace GPR202_A3.Scene
 
         // For the memory readout
         private const double BYTESPERMB = 1024.0 * 1024.0;
+        #endregion
+        
+        #region Static Fields
+        // Colours used if a sand texture is missing: plain sand, and a flat normal (pointing straight out)
+        private static readonly (byte R, byte G, byte B) FallbackSandColor = (220, 180, 125);
+        private static readonly (byte R, byte G, byte B) FlatNormalColor = (128, 128, 255);
         #endregion
 
         #region Public Fields
@@ -168,14 +170,6 @@ namespace GPR202_A3.Scene
         /// <param name="x">Grid column, 0 to GridSize - 1.</param>
         /// <param name="z">Grid row, 0 to GridSize - 1.</param>
         public static float GetHeightMapAt(int x, int z) => _heights[z * GRIDSIZE + x];
-
-        /// <summary>
-        /// The world position of a grid point on the surface (kept from the original code).
-        /// </summary>
-        /// <param name="x">Grid column, 0 to GridSize - 1.</param>
-        /// <param name="z">Grid row, 0 to GridSize - 1.</param>
-        public static Vector3 WorldPositionFromHeightMap(int x, int z) =>
-            new(x * Spacing - HalfSize, GetHeightMapAt(x, z), z * Spacing - HalfSize);
 
         /// <summary>
         /// The surface height at any world position, blended between the four grid points around it.
